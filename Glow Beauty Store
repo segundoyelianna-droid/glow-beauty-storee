@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glow Beauty Store</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="manifest.json" />
+</head>
+<body>
+  <header>
+    <h1>Glow Beauty Store</h1>
+    <p>Nombre del cliente:</p>
+    <input type="text" id="clientName" placeholder="Escribe tu nombre" />
+  </header>
+
+  <main class="products">
+    <div class="product" data-price="280"><img src="https://i.imgur.com/IJUDqWo.jpeg"><p>Máscara de pestañas</p><button onclick="addToCart(this)">Agregar</button></div>
+    <div class="product" data-price="250"><img src="https://i.imgur.com/rDnlVnQ.jpeg"><p>Gloss</p><button onclick="addToCart(this)">Agregar</button></div>
+    <div class="product" data-price="500"><img src="https://i.imgur.com/7NZS43h.jpeg"><p>Kit de brochas</p><button onclick="addToCart(this)">Agregar</button></div>
+    <div class="product" data-price="275"><img src="https://i.imgur.com/ivcLPcf.jpeg"><p>Labial Matte</p><button onclick="addToCart(this)">Agregar</button></div>
+    <div class="product" data-price="380"><img src="https://i.imgur.com/N3mYZjR.jpeg"><p>Rubor</p><button onclick="addToCart(this)">Agregar</button></div>
+    <div class="product" data-price="330"><img src="https://i.imgur.com/01OIbK8.jpeg"><p>Primer</p><button onclick="addToCart(this)">Agregar</button></div>
+    <div class="product" data-price="100"><img src="https://i.imgur.com/d8TT0RY.jpeg"><p>Lápiz de cejas</p><button onclick="addToCart(this)">Agregar</button></div>
+    <div class="product" data-price="400"><img src="https://i.imgur.com/nViPTU6.jpeg"><p>Base</p><button onclick="addToCart(this)">Agregar</button></div>
+    <div class="product" data-price="150"><img src="https://i.imgur.com/tsdzse8.jpeg"><p>Polvo</p><button onclick="addToCart(this)">Agregar</button></div>
+    <div class="product" data-price="75"><img src="https://i.imgur.com/NBA7s47.jpeg"><p>Esponjas</p><button onclick="addToCart(this)">Agregar</button></div>
+    <div class="product" data-price="275"><img src="https://i.imgur.com/a6A4IH1.jpeg"><p>Sombras de ojos</p><button onclick="addToCart(this)">Agregar</button></div>
+    <div class="product" data-price="300"><img src="https://i.imgur.com/3aiPm2T.png"><p>Corrector</p><button onclick="addToCart(this)">Agregar</button></div>
+    <div class="product" data-price="175"><img src="https://i.imgur.com/yGwhqX5.jpeg"><p>Delineador</p><button onclick="addToCart(this)">Agregar</button></div>
+    <div class="product" data-price="50"><img src="https://i.imgur.com/51Gc1jK.jpeg"><p>Hidratador de labios</p><button onclick="addToCart(this)">Agregar</button></div>
+    <div class="product" data-price="350"><img src="https://i.imgur.com/fkTYZXp.jpeg"><p>Gel hidratante</p><button onclick="addToCart(this)">Agregar</button></div>
+  </main>
+
+  <section class="cart">
+    <h2>Carrito</h2>
+    <ul id="cartItems"></ul>
+    <p id="subtotal">Subtotal: $0</p>
+    <p id="tax">Impuesto 18%: $0</p>
+    <p id="total">Total: $0</p>
+    <button onclick="clearCart()">Vaciar carrito</button>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: #fff0f6;
+}
+header {
+  background: #ff6fae;
+  color: white;
+  text-align: center;
+  padding: 15px;
+}
+header input {
+  padding: 5px;
+  margin-top: 5px;
+  width: 60%;
+  border-radius: 5px;
+  border: none;
+}
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 15px;
+  padding: 15px;
+}
+.product {
+  background: white;
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+}
+.product img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.product button {
+  margin-top: 5px;
+  padding: 5px;
+  background: #ff4d6d;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.cart {
+  background: #ffe6f0;
+  padding: 15px;
+  margin: 15px;
+  border-radius: 10px;
+}
+.cart ul {
+  list-style: none;
+  padding: 0;
+}
+.cart li {
+  margin-bottom: 5px;
+}
+.cart button {
+  padding: 5px;
+  background: #ff4d6d;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+let cart = [];
+
+function addToCart(button){
+  const productDiv = button.parentElement;
+  const name = productDiv.querySelector('p').innerText;
+  const price = Number(productDiv.dataset.price);
+  const item = {name, price, quantity: 1};
+
+  const exist = cart.find(i => i.name === name);
+  if(exist) exist.quantity++;
+  else cart.push(item);
+
+  updateCart();
+}
+
+function updateCart(){
+  const cartItems = document.getElementById('cartItems');
+  cartItems.innerHTML = '';
+  let subtotal = 0;
+  cart.forEach(item => {
+    subtotal += item.price * item.quantity;
+    cartItems.innerHTML += `<li>${item.name} x${item.quantity} - $${item.price*item.quantity}</li>`;
+  });
+  const tax = subtotal * 0.18;
+  const total = subtotal + tax;
+  document.getElementById('subtotal').innerText = `Subtotal: $${subtotal}`;
+  document.getElementById('tax').innerText = `Impuesto 18%: $${tax.toFixed(2)}`;
+  document.getElementById('total').innerText = `Total: $${total.toFixed(2)}`;
+}
+
+function clearCart(){
+  cart = [];
+  updateCart();
+
+}
+{
+  "name": "Glow Beauty Store",
+  "short_name": "GlowBeauty",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ff6fae",
+  "icons": []
+}
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open('glow-store').then(cache => {
+      return cache.addAll([
+        'index.html',
+        'styles.css',
+        'script.js'
+      ]);
+    })
+  );
+});
